@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Game Lab lessons</title>
+<meta name="claude:search" content="A page-by-page course for kids on how AI works, with an animated picture and a hands-on activity on every page, with sliders and switches to change variables and see what happens: training text, creativity (temperature) for next-word prediction, prompt darts, a context re-reading chat, token blocks, an MCP plug and request animation, a hallucination fact-check, a privacy sorting game, a test loop, a Luau bug hunt and a script-variables playground where walk speed, jump height, lava damage and coin value change a playtest. It looks like a blocky game world on a navy blueprint grid with cream stage panels, and ends with a quiz and an AI Explorer badge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b2a5e;--deep:#071d42;--grid:#173a73;--cream:#f3ead3;--paper:#fbf6ea;--ink:#13223f;--soft:#4b5a78;--coral:#ff5a4e;--coral-d:#d9402f;--yellow:#ffd23f;--teal:#16b39f;--line:#d9ccab;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--navy);color:#fff;font:17px/1.55 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Lilita One",Nunito,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,5.5vw,56px)}
+h2{font-size:clamp(30px,4vw,44px);margin-bottom:14px}
+h3{font-size:21px;margin-bottom:6px}
+p{margin:0 0 12px}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+svg text{font-family:"Lilita One",Nunito,sans-serif}
+
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:16px;padding:10px max(3vw,16px);background:var(--deep);border-bottom:2px solid #000}
+.brand{flex:none;display:flex;align-items:center;gap:6px;font-family:"Lilita One",sans-serif;font-size:21px;white-space:nowrap}
+.chip{background:var(--yellow);color:var(--navy);padding:0 8px;border-radius:6px;box-shadow:0 3px 0 #b8901a}
+.where{flex:1;display:grid;gap:5px}
+.where span{font-weight:800;font-size:14px;color:#c9d6ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{display:flex;gap:3px}
+.prog i{flex:1;height:7px;border-radius:4px;background:#24467f;transition:background .3s}
+.prog i.done{background:var(--yellow)}
+.prog i.now{background:var(--coral)}
+.mbtn{flex:none;min-height:40px;padding:4px 14px;border-radius:9px;border:2px solid #3b5f9e;background:transparent;color:#fff;font-weight:800;font-size:15px}
+
+/* stage */
+#stage{overflow-y:auto;overflow-x:hidden;background:var(--navy);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px}
+.pg{max-width:1200px;min-height:100%;margin:0 auto;padding:clamp(20px,3.5vw,44px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(20px,3.5vw,48px);align-items:center;animation:pgIn .45s ease-out}
+@keyframes pgIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@media(max-width:860px){.pg{grid-template-columns:1fr;align-items:start}}
+.tag{display:inline-block;font-family:"Lilita One",sans-serif;font-size:15px;padding:2px 10px;border-radius:6px;margin-bottom:12px;background:var(--yellow);color:var(--navy)}
+.lead{font-size:19px;color:#e4ebf8}
+.txt ul{padding-left:20px;margin:0 0 12px}
+.txt li{margin-bottom:6px}
+.key{border-radius:12px;padding:12px 15px;margin-top:12px;font-weight:700;background:rgba(255,210,63,.13);border:2px solid var(--yellow)}
+.key b{color:var(--yellow)}
+.vis{background:var(--paper);color:var(--ink);border-radius:18px;padding:clamp(14px,2.2vw,24px);border:3px solid #000;box-shadow:0 8px 0 #000}
+.vis svg.art{width:100%;height:auto;display:block}
+.vis h3{color:var(--navy)}
+.hint{font-size:14px;color:var(--soft);margin:10px 0 0}
+.txt .hint{color:#a9badb}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 20px;border:0;border-radius:10px;background:var(--coral);color:#fff;font-weight:800;font-size:17px;box-shadow:0 4px 0 var(--coral-d);transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--coral-d)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 4px 0 #b9b19c;border:2px solid var(--line)}
+.btn.sm{min-height:40px;padding:4px 14px;font-size:15px}
+.btn.on{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 4px 0 #000}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.chips span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);padding:4px 12px;border-radius:99px;font-weight:700;font-size:15px}
+
+/* bottom nav */
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(3vw,16px);background:var(--deep);border-top:2px solid #000}
+.nav .count{font-weight:800;color:#c9d6ee}
+.nav .btn{min-width:120px}
+
+/* menu */
+#menu{position:fixed;inset:0;z-index:20;background:rgba(4,14,34,.75);display:grid;place-items:center;padding:16px}
+#menu[hidden]{display:none}
+.mbox{background:var(--paper);color:var(--ink);border:3px solid #000;border-radius:18px;box-shadow:0 8px 0 #000;padding:20px;width:min(520px,100%);max-height:90%;overflow:auto}
+.mbox h2{color:var(--navy);font-size:32px}
+.mbox button.li{display:flex;justify-content:space-between;width:100%;text-align:left;min-height:48px;padding:8px 14px;margin-top:8px;border:2px solid var(--line);border-radius:10px;background:#fff;font-weight:800;color:var(--ink)}
+.mbox button.li small{color:var(--soft);font-weight:700}
+.mbox button.li.cur{border-color:var(--coral)}
+
+/* shared anims */
+@keyframes bob{50%{transform:translateY(-8px)}}
+.bob{animation:bob 3s ease-in-out infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.eye{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes float{50%{transform:translateY(-12px) rotate(6deg)}}
+.float{animation:float 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s ease-out both}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .3s 2}
+
+/* p2 learned */
+@keyframes fly{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:1}100%{transform:translate(215px,-78px) scale(.15) rotate(30deg);opacity:0}}
+.fly{animation:fly 2.6s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes twinkle{50%{opacity:.2}}
+.tw{animation:twinkle 1.2s ease-in-out infinite}
+.counter{font-family:"Lilita One",sans-serif;font-size:clamp(28px,4vw,40px);color:var(--coral);line-height:1}
+
+/* p3 next word */
+.story{font-size:clamp(22px,3vw,28px);font-weight:800;line-height:1.35;min-height:2.8em;margin:6px 0 14px}
+.story .w{display:inline-block;color:var(--coral);animation:pop .35s ease-out both}
+.story .cur{display:inline-block;width:12px;height:26px;background:var(--navy);vertical-align:middle;animation:twinkle .8s infinite}
+.cands{display:grid;gap:7px;min-height:150px}
+.cand{display:grid;grid-template-columns:120px minmax(0,1fr) 44px;gap:10px;align-items:center;font-weight:700;transition:color .2s}
+.track{height:22px;background:#e7dfc9;border-radius:6px;overflow:hidden}
+.fill{display:block;height:100%;width:0;background:var(--navy);border-radius:6px;transition:width .6s ease-out}
+.cand.win{color:var(--coral)}.cand.win .fill{background:var(--coral)}
+.cand.lose{opacity:.45}
+
+/* p4 cutoff */
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.grow{animation:grow 1.6s ease-out both;transform-box:fill-box;transform-origin:left}
+.ans{display:flex;gap:12px;align-items:flex-start;margin-top:14px;min-height:92px}
+.ans .bub{flex:1;background:#fff;border:2px solid var(--navy);border-radius:14px;padding:10px 14px;font-weight:700}
+.verd{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:7px;font-weight:800;font-size:15px}
+.verd.ok{background:#d4f2ec;color:#0b6b5e}.verd.warn{background:#fff0b8;color:#7a5a00}.verd.bad{background:#ffd9d4;color:#a3271b}
+.qs{display:grid;gap:8px;margin-top:12px}
+.qs button{text-align:left;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800;color:var(--ink)}
+.qs button.on{border-color:var(--coral);background:#fff1ee}
+
+/* p5 darts */
+.ing{display:grid;gap:8px;margin:12px 0}
+.ing label{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:2px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(255,255,255,.07);cursor:pointer;font-weight:700}
+.ing input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--coral);flex:none}
+.ing small{display:block;font-weight:400;color:#c9d6ee;font-size:14px}
+.dart{transition:transform .55s cubic-bezier(.2,.8,.3,1)}
+.pbox{background:var(--deep);color:#fff;border-radius:10px;padding:12px 14px;font-family:ui-monospace,Menlo,monospace;font-size:15px;margin-top:10px}
+.res{font-weight:800;margin-top:10px}
+
+/* p6 stairs */
+#hero{transition:transform .25s ease-in-out}
+.slist{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px;counter-reset:s}
+.slist li{counter-increment:s;display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:#fff;border:2px solid var(--line);font-weight:700;font-size:15px;transition:all .25s}
+.slist li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:7px;background:var(--line);color:var(--navy);font-family:"Lilita One",sans-serif;display:grid;place-items:center}
+.slist li.lit{border-color:var(--teal);background:#e8faf6}
+.slist li.lit::before{background:var(--teal);color:#fff}
+.cap{min-height:28px;font-weight:800;margin-top:8px}
+
+/* p7 context */
+.chatw{position:relative;height:240px;overflow:hidden;border-radius:12px;background:#e9e1cc;border:2px solid var(--line)}
+.msgs{position:absolute;inset:auto 0 0 0;display:flex;flex-direction:column;gap:6px;padding:10px}
+.msg{max-width:78%;padding:6px 11px;border-radius:12px;font-weight:700;font-size:14px;line-height:1.35;animation:pop .3s ease-out both}
+.msg.u{align-self:flex-end;background:var(--coral);color:#fff;border-bottom-right-radius:3px}
+.msg.a{align-self:flex-start;background:#fff;color:var(--ink);border-bottom-left-radius:3px}
+.scan{position:absolute;left:0;right:0;top:0;height:0;background:linear-gradient(rgba(255,210,63,0),rgba(255,210,63,.55));border-bottom:3px solid var(--yellow);pointer-events:none;opacity:0}
+.scanlbl{position:absolute;top:8px;left:8px;background:var(--navy);color:var(--yellow);font-weight:800;font-size:13px;padding:2px 8px;border-radius:6px;opacity:0;transition:opacity .2s}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.stat{background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+.stat b{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:26px;color:var(--navy);line-height:1.1}
+.stat span{font-size:13px;font-weight:700;color:var(--soft)}
+.focus{height:10px;border-radius:6px;background:#e7dfc9;overflow:hidden;margin-top:6px}
+.focus i{display:block;height:100%;background:var(--teal);transition:width .5s,background .5s}
+
+/* p8 tokens */
+input[type=text]{width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;font-size:17px;background:#fff;color:var(--ink)}
+.bricks{display:flex;flex-wrap:wrap;gap:6px;min-height:120px;align-content:flex-end;margin-top:14px;padding:12px;border-radius:12px;background:#e9e1cc;border-bottom:8px solid #8a5a33}
+.brick{padding:6px 9px;border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:16px;font-weight:700;white-space:pre;color:var(--ink);border-bottom:4px solid rgba(0,0,0,.2);animation:drop .45s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes drop{from{transform:translateY(-90px);opacity:0}to{transform:none;opacity:1}}
+.tcount{font-family:"Lilita One",sans-serif;font-size:22px;color:var(--navy);margin-top:12px}
+
+/* p9 plug */
+#plug{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+.connected #plug{transform:translateX(96px)}
+.spark{opacity:0;transition:opacity .2s .75s}
+.connected .spark{opacity:1}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;min-height:44px}
+.tools span{padding:6px 12px;border-radius:8px;background:var(--navy);color:#fff;font-weight:800;font-size:14px;opacity:0;transform:translateY(10px);transition:all .35s}
+.connected .tools span{opacity:1;transform:none}
+.connected .tools span:nth-child(2){transition-delay:.15s}
+.connected .tools span:nth-child(3){transition-delay:.3s}
+.connected .tools span:nth-child(4){transition-delay:.45s}
+.status{font-weight:800;margin-top:8px}
+
+/* p10 travel */
+.lane{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-bottom:26px}
+.node{text-align:center;border:3px solid var(--line);border-radius:12px;padding:8px 4px;background:#fff;transition:all .25s}
+.node svg{width:44px;height:44px;display:block;margin:0 auto 4px}
+.node b{display:block;font-size:14px;line-height:1.15}
+.node.on{border-color:var(--coral);background:#fff1ee;transform:translateY(-4px);box-shadow:0 5px 0 var(--coral)}
+.wire{position:absolute;left:12.5%;right:12.5%;bottom:10px;height:4px;background:var(--line);border-radius:2px}
+.pkt{position:absolute;bottom:2px;left:12.5%;width:20px;height:20px;margin-left:-10px;border-radius:5px;background:var(--coral);border:2px solid #000;box-shadow:0 0 0 4px rgba(255,90,78,.3);transition:left .7s ease-in-out;opacity:0}
+.pkt.go{opacity:1}
+.pkt.back{background:var(--teal);box-shadow:0 0 0 4px rgba(22,179,159,.3)}
+.view{margin-top:12px;border-radius:12px;overflow:hidden;border:3px solid var(--navy)}
+.view .bar{background:var(--navy);color:#fff;font-size:13px;font-weight:800;padding:3px 10px}
+@keyframes dropin{0%{transform:translateY(-140px)}70%{transform:translateY(6px)}100%{transform:none}}
+.dropin{animation:dropin .7s ease-in both}
+@keyframes spinY{50%{transform:scaleX(.15)}}
+.spinY{animation:spinY 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.say{background:var(--deep);color:#fff;border-radius:10px;padding:10px 14px;min-height:66px;margin-top:12px;font-weight:700}
+.say b{color:var(--yellow)}
+
+/* p11 halluc */
+@keyframes mag{0%{transform:translate(0,0)}40%{transform:translate(170px,0)}60%{transform:translate(170px,0)}100%{transform:translate(90px,8px)}}
+.mag{animation:mag 2.2s ease-in-out .4s both}
+@keyframes stamp{0%{transform:scale(3) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(-12deg);opacity:1}}
+.stamp{animation:stamp .35s ease-in 2.6s both;transform-box:fill-box;transform-origin:center}
+.spot{display:grid;gap:10px;margin-top:6px}
+.sq{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.22);border-radius:12px;padding:10px 12px}
+.sq p{font-weight:800;margin-bottom:8px}
+.sq .row button{min-height:40px;padding:4px 14px;border-radius:9px;border:2px solid #fff;background:transparent;color:#fff;font-weight:800}
+.sq .row button.pick{background:#fff;color:var(--navy)}
+.fb{margin-top:8px;font-size:15px;font-weight:700}
+.fb.ok{color:#5fe0cf}.fb.no{color:#ffb0a6}
+
+/* p12 cards */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:480px){.cards{grid-template-columns:1fr}}
+.card{text-align:left;background:#fff;border:3px solid #000;border-radius:14px;padding:14px;color:var(--ink);box-shadow:0 4px 0 #000;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card svg{width:40px;height:40px;margin-bottom:6px}
+.card b{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:20px;color:var(--navy);line-height:1.1}
+.card small{display:block;color:var(--soft);font-weight:700;margin-top:4px}
+.card .ex{display:none;margin-top:8px;font-weight:700;font-size:15px;color:var(--ink);background:#fff6d6;border-radius:8px;padding:8px}
+.card.open .ex{display:block;animation:pop .3s both}
+.card.open small{display:none}
+
+/* p13 sort */
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.bin{border:3px dashed var(--line);border-radius:14px;padding:10px;text-align:center;min-height:96px;transition:all .2s}
+.bin b{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:18px}
+.bin .n{font-family:"Lilita One",sans-serif;font-size:34px;line-height:1}
+.bin.ok{border-color:var(--teal);color:#0b6b5e}.bin.no{border-color:var(--coral);color:#a3271b}
+.bin.hit{transform:scale(1.06);border-style:solid}
+.item{position:relative;margin:4px auto 0;max-width:360px;background:#fff;border:3px solid #000;border-radius:14px;padding:16px;text-align:center;font-weight:800;font-size:19px;box-shadow:0 5px 0 #000;transition:transform .45s ease-in,opacity .45s ease-in}
+.item.toL{transform:translate(-60%,120px) scale(.3);opacity:0}
+.item.toR{transform:translate(60%,120px) scale(.3);opacity:0}
+.item small{display:block;color:var(--soft);font-size:13px;font-weight:700;margin-bottom:4px}
+
+/* p14 enter */
+.check{display:grid;gap:8px}
+.check label{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer;min-height:46px}
+.check input{width:22px;height:22px;accent-color:var(--teal);flex:none;margin:0}
+.enter{display:block;margin:16px auto 0;min-width:180px;min-height:64px;border-radius:12px;border:3px solid #000;background:var(--yellow);color:var(--navy);font-family:"Lilita One",sans-serif;font-size:26px;box-shadow:0 7px 0 #000;transition:transform .08s}
+.enter:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px 0 #000}
+@keyframes launch{0%{transform:none;opacity:1}100%{transform:translate(160px,-40px) scale(.3);opacity:0}}
+.launch{animation:launch .7s ease-in both}
+.sendrow{display:flex;align-items:center;gap:10px;min-height:70px;margin-top:12px}
+.pbub{background:var(--coral);color:#fff;border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px}
+
+/* p15 loop */
+@keyframes orbit{to{transform:rotate(360deg)}}
+.orbit{animation:orbit 8s linear infinite;transform-origin:160px 160px}
+.st rect{transition:fill .3s}
+.st.on rect{fill:var(--coral)}
+.st text{transition:fill .3s}
+.st.on text{fill:#fff}
+
+/* p16 bug */
+.code{background:#000;border-radius:10px;padding:8px 0;font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-x:auto}
+.ln{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;color:#e8f0ff;padding:3px 12px;font-family:inherit;font-size:14px;white-space:pre;min-height:30px;align-items:center}
+.ln:hover{background:#1b2a48}
+.ln i{font-style:normal;color:#5d6f93;width:16px;flex:none;text-align:right}
+.ln.bad{background:#4a1612}
+.ln.fixed{background:#0f4a40;color:#9be7c4}
+#pl{transition:transform 1.3s linear}
+@keyframes poof{0%,100%{opacity:1}25%,75%{opacity:0}}
+.poof{animation:poof .5s 2}
+@keyframes glow{50%{opacity:.6}}
+.glow{animation:glow 1.2s ease-in-out infinite}
+
+/* quiz */
+.final{display:grid;gap:12px}
+.qq{background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+.qq p{font-weight:800;margin-bottom:8px}
+.qq .row button{flex:1 1 180px;text-align:left;min-height:44px;padding:6px 12px;border-radius:9px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:800;font-size:15px}
+.qq .row button.pick{background:var(--navy);color:#fff}
+.qq .fb.ok{color:#0b7a6b}.qq .fb.no{color:var(--coral-d)}
+.badge{display:none;align-items:center;gap:16px;background:var(--yellow);color:var(--navy);border-radius:16px;padding:16px;border:3px solid #000;box-shadow:0 6px 0 #000;margin-top:16px}
+.badge.show{display:flex;animation:pop .4s both}
+.badge svg{width:80px;height:80px;flex:none}
+.badge h3{font-size:26px}
+
+/* sliders */
+.slide{margin-top:12px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 14px}
+.slide label{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;font-weight:800;font-size:15px}
+.slide label b{color:var(--coral-d)}
+.slide label code{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:var(--navy)}
+input[type=range]{width:100%;height:30px;margin:4px 0 0;accent-color:var(--coral);cursor:pointer}
+.ends{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--soft);font-weight:700}
+.sl2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.sl2 .slide{margin-top:0}
+@media(max-width:520px){.sl2{grid-template-columns:1fr}}
+.out{margin-top:10px;background:var(--deep);color:#fff;border-radius:10px;padding:10px 14px;font-weight:700;min-height:74px}
+.out small{display:block;color:#a9badb;font-weight:700;margin-bottom:2px}
+.msg{transition:opacity .4s}
+.msg.gone{animation:none;opacity:.28}
+.perm{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-weight:800;font-size:15px;margin-bottom:12px;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 12px}
+.perm label{display:flex;gap:6px;align-items:center;cursor:pointer;min-height:32px}
+.perm input{width:20px;height:20px;accent-color:var(--coral);margin:0}
+.node.no{border-color:#a3271b;background:#ffd9d4;box-shadow:0 5px 0 #a3271b}
+.txt code{font-family:ui-monospace,Menlo,monospace;background:rgba(255,255,255,.12);padding:1px 6px;border-radius:5px;font-size:.92em}
+.vline{display:flex;gap:10px;padding:2px 12px;color:#e8f0ff;white-space:pre}
+.vline i{font-style:normal;color:#5d6f93;width:16px;flex:none;text-align:right}
+.vline .cm{color:#7f93b8}
+.num{display:inline-block;color:var(--yellow);font-weight:800}
+@keyframes flash{0%{transform:scale(1.6);color:#fff}}
+.num.flash{animation:flash .45s ease-out}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">AI Game <span class="chip">Lab</span></div>
+    <div class="where"><span id="where"></span><div class="prog" id="prog"></div></div>
+    <button class="mbtn" id="menuBtn" type="button">All lessons</button>
+  </header>
+  <main id="stage" tabindex="-1"></main>
+  <footer class="nav">
+    <button class="btn ghost" id="prev" type="button">Back</button>
+    <span class="count" id="count"></span>
+    <button class="btn" id="next" type="button">Next</button>
+  </footer>
+</div>
+<div id="menu" hidden><div class="mbox" role="dialog" aria-label="All lessons"><div class="row" style="justify-content:space-between"><h2>All lessons</h2><button class="btn ghost sm" id="menuClose" type="button">Close</button></div><div id="menuList"></div></div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hot = window.claude?.hot;
+let timers = [], run = 0;
+const sleep = ms => new Promise(r => timers.push(setTimeout(r, RM ? Math.min(ms, 30) : ms)));
+const every = (fn, ms) => timers.push(setInterval(fn, ms));
+const pick = opts => { const t = opts.reduce((a,o)=>a+o[1],0); let r = Math.random()*t; for(const o of opts){ if((r-=o[1])<0) return o; } return opts[0]; };
+
+const LESSONS = ['Welcome','How AI works','Prompts','Context','MCP','Limits of AI','Use AI well','Check its work','Quiz'];
+
+/* a block robot, 140 wide, about 170 tall, feet at y=164 */
+function bot(say){
+  return `<g>
+  <rect x="66" y="-16" width="8" height="26" rx="3" fill="#a9b6cf"/><circle cx="70" cy="-18" r="9" fill="#ff5a4e"/><circle cx="67" cy="-21" r="3" fill="#ff8a7e"/>
+  <rect x="34" y="128" width="22" height="36" rx="6" fill="#c9d3e6"/><rect x="84" y="128" width="22" height="36" rx="6" fill="#a9b6cf"/>
+  <rect x="2" y="92" width="20" height="44" rx="9" fill="#dccfae"/><rect x="118" y="92" width="20" height="44" rx="9" fill="#c4b690"/>
+  <rect x="20" y="84" width="100" height="52" rx="12" fill="#f3ead3"/><rect x="70" y="84" width="50" height="52" rx="12" fill="#dccfae"/>
+  <rect x="48" y="98" width="44" height="24" rx="6" fill="#ff5a4e"/><rect x="55" y="105" width="9" height="5" rx="2" fill="#fff"/><rect x="68" y="105" width="9" height="5" rx="2" fill="#fff"/>
+  <rect x="8" y="6" width="124" height="80" rx="16" fill="#f3ead3"/><rect x="70" y="6" width="62" height="80" rx="16" fill="#dccfae"/><rect x="8" y="6" width="124" height="12" rx="10" fill="#fff8e6"/>
+  <rect x="22" y="20" width="96" height="54" rx="11" fill="#0b2a5e"/>
+  <rect class="eye" x="46" y="34" width="13" height="19" rx="5" fill="#ffd23f"/><rect class="eye" x="81" y="34" width="13" height="19" rx="5" fill="#ffd23f"/>
+  <path d="M54 60 Q70 69 86 60" stroke="#5fe0cf" stroke-width="5" fill="none" stroke-linecap="round"/>
+  ${say||''}</g>`;
+}
+const block = (x,y,s,c,top,side) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s/8}" fill="${c}"/><rect x="${x+s/2}" y="${y}" width="${s/2}" height="${s}" rx="${s/9}" fill="${side}"/><rect x="${x}" y="${y}" width="${s}" height="${s/4.5}" rx="${s/9}" fill="${top}"/>`;
+const ICON = {
+  you:`<svg viewBox="0 0 54 54"><rect x="15" y="5" width="24" height="22" rx="7" fill="#ffd23f"/><rect x="9" y="30" width="36" height="20" rx="8" fill="#0b2a5e"/><rect x="21" y="14" width="4" height="5" rx="2" fill="#0b2a5e"/><rect x="29" y="14" width="4" height="5" rx="2" fill="#0b2a5e"/></svg>`,
+  ai:`<svg viewBox="0 0 54 54"><rect x="7" y="8" width="40" height="34" rx="9" fill="#f3ead3" stroke="#0b2a5e" stroke-width="3"/><rect x="14" y="15" width="26" height="18" rx="5" fill="#0b2a5e"/><rect x="19" y="20" width="5" height="8" rx="2" fill="#ffd23f"/><rect x="30" y="20" width="5" height="8" rx="2" fill="#ffd23f"/><rect x="20" y="42" width="14" height="8" rx="3" fill="#a9b6cf"/></svg>`,
+  mcp:`<svg viewBox="0 0 54 54"><rect x="14" y="4" width="6" height="14" rx="2" fill="#4b5a78"/><rect x="34" y="4" width="6" height="14" rx="2" fill="#4b5a78"/><rect x="8" y="16" width="38" height="22" rx="7" fill="#ff5a4e"/><rect x="8" y="16" width="38" height="7" rx="5" fill="#ff8a7e"/><rect x="22" y="38" width="10" height="12" rx="3" fill="#4b5a78"/></svg>`,
+  studio:`<svg viewBox="0 0 54 54"><rect x="4" y="8" width="46" height="34" rx="5" fill="#0b2a5e"/><rect x="8" y="12" width="38" height="26" rx="3" fill="#2d5bb0"/><rect x="14" y="24" width="10" height="10" fill="#16b39f"/><rect x="26" y="20" width="10" height="14" fill="#ffd23f"/><rect x="38" y="28" width="6" height="6" fill="#ff5a4e"/><rect x="20" y="42" width="14" height="8" fill="#4b5a78"/></svg>`
+};
+
+/* ---------- saved state ---------- */
+const S = { spot:[-1,-1,-1,-1], qa:[-1,-1,-1,-1,-1,-1], marked:false };
+function save(){ hot?.snapshot?.(() => ({ page: PAGES[cur]?.id, spot:S.spot, qa:S.qa, marked:S.marked })); }
+
+/* ---------- pages ---------- */
+const PAGES = [
+
+/* 1 */ {id:'welcome', l:0, t:'Meet your AI helper',
+h:()=>`<div class="txt"><span class="tag">Welcome</span><h1>How AI really works</h1>
+<p class="lead">You're about to build a game with an AI helper. First, let's look inside it: how it thinks, how to talk to it, where it goes wrong, and why you're always the boss.</p>
+<div class="chips">${LESSONS.slice(1,8).map(x=>`<span>${x}</span>`).join('')}</div>
+<p class="hint">Use the Next button or the arrow keys on your keyboard. Every page has something to try.</p></div>
+<div class="vis"><svg class="art" viewBox="0 0 420 320" role="img" aria-label="A friendly block robot waving on a floating island">
+<g class="float">${block(30,40,36,'#5b7fc2','#86a3dc','#46679f')}</g>
+<g class="float" style="animation-delay:-1.3s">${block(340,30,44,'#ff5a4e','#ff8a7e','#d9402f')}</g>
+<g class="float" style="animation-delay:-2.4s">${block(50,200,30,'#ffd23f','#ffe680','#d9ab17')}</g>
+<g class="float" style="animation-delay:-.6s">${block(360,190,30,'#16b39f','#5fe0cf','#0f8f7f')}</g>
+<ellipse cx="210" cy="306" rx="140" ry="10" fill="#d9ccab"/>
+<path d="M90 262 H330 L306 296 Q210 320 114 296 Z" fill="#8a5a33"/><path d="M210 262 H330 L306 296 Q258 312 210 314 Z" fill="#6d4525"/>
+<rect x="84" y="248" width="252" height="22" rx="7" fill="#2aa866"/><rect x="84" y="248" width="252" height="7" rx="5" fill="#7be3a8"/>
+<g transform="translate(140 86)"><g class="bob">${bot()}</g></g>
+<g transform="translate(268 26)"><rect width="140" height="54" rx="13" fill="#fff" stroke="#000" stroke-width="3"/><path d="M12 52 L0 70 L34 52" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="round"/><rect x="10" y="48" width="26" height="7" fill="#fff"/>
+<text x="70" y="24" text-anchor="middle" font-size="16" fill="#0b2a5e">Hi! Let's build</text><text x="70" y="43" text-anchor="middle" font-size="16" fill="#ff5a4e">a game together</text></g>
+</svg></div>`},
+
+/* 2 */ {id:'it-read-a-lot', l:1, t:'It learned from tons of text',
+h:()=>`<div class="txt"><span class="tag">Lesson 1 · How AI works</span><h2>It learned from tons of text</h2>
+<p class="lead">Before you ever chat with it, the AI read a gigantic amount of text: books, websites, code and more.</p>
+<ul><li>It didn't save a copy of everything. It learned <b>patterns</b>: which words usually come after which.</li>
+<li>This kind of AI is called a <b>large language model</b>, or <b>LLM</b>.</li>
+<li>It isn't a person. It has no feelings, and it doesn't really know you.</li></ul>
+<div class="key">Learning patterns from examples is called <b>training</b>.</div></div>
+<div class="vis"><svg class="art" viewBox="0 0 420 250" role="img" aria-label="Pages of text flying into the robot's head">
+<g transform="translate(18 120)">${[0,1,2].map(i=>`<rect x="${i*6}" y="${-i*8}" width="70" height="90" rx="6" fill="${['#dccfae','#e9e1cc','#fff'][i]}" stroke="#0b2a5e" stroke-width="2"/>`).join('')}
+${[0,1,2,3,4,5].map(i=>`<rect x="22" y="${-4+i*12}" width="${40-(i%3)*8}" height="4" rx="2" fill="#a9b6cf"/>`).join('')}</g>
+${[0,1,2,3,4,5,6].map(i=>`<g class="fly" style="animation-delay:-${(i*.37).toFixed(2)}s"><rect x="60" y="${110+(i%3)*14}" width="30" height="38" rx="4" fill="#fff" stroke="#0b2a5e" stroke-width="2"/><rect x="66" y="${120+(i%3)*14}" width="18" height="3" fill="#a9b6cf"/><rect x="66" y="${128+(i%3)*14}" width="14" height="3" fill="#a9b6cf"/></g>`).join('')}
+<g transform="translate(250 40) scale(.95)">${bot(`${[0,1,2,3,4,5].map(i=>`<circle class="tw" cx="${34+i*14}" cy="${72}" r="3" fill="#5fe0cf" style="animation-delay:${i*.2}s"/>`).join('')}`)}</g>
+</svg>
+<div class="slide"><label for="train">How much text did it learn from? <b id="trainLbl"></b></label><input type="range" id="train" min="0" max="3" step="1" value="0"><div class="ends"><span>A tiny bit</span><span>A huge amount</span></div></div>
+<div class="out"><small>We ask it to carry on: "Once upon a time..."</small><div id="trainOut"></div></div>
+<p class="hint">Made-up examples to show the idea. Move the slider: more text to learn from means better patterns.</p></div>`,
+on: tok => {
+  const L = [
+    ['One page','about 300 words','Once upon a time time the the dog a a dog was.',5],
+    ['One book','about 80,000 words','Once upon a time there was a dog. The dog was a dog and the dog.',3],
+    ['A whole library','billions of words','Once upon a time, a brave knight found a hidden door in the castle wall.',1.6],
+    ['A huge chunk of the internet','trillions of words','Once upon a time, a curious robot found a glowing map that led to a city floating above the clouds.',.8]
+  ];
+  const set = () => {
+    const l = L[+$('train').value];
+    $('trainLbl').textContent = `${l[0]} (${l[1]})`;
+    $('trainOut').innerHTML = `<span class="pop" style="display:inline-block">${esc(l[2])}</span>`;
+    document.querySelectorAll('.fly').forEach(f => f.style.animationDuration = l[3]+'s');
+  };
+  $('train').oninput = set; set();
+}},
+
+/* 3 */ {id:'one-word-at-a-time', l:1, t:'It writes one word at a time',
+h:()=>`<div class="txt"><span class="tag">Lesson 1 · How AI works</span><h2>It writes one word at a time</h2>
+<p class="lead">When it answers, the AI looks at everything so far and asks: <b>what word probably comes next?</b></p>
+<ul><li>It scores lots of possible next words.</li><li>It picks one of the likely ones, adds it, and does it all again.</li><li>A <b>creativity setting</b>, called <b>temperature</b>, decides how much randomness it uses. Low: it almost always picks the top word. High: surprising words get a chance.</li></ul>
+<div class="key">The AI is a super-powered <b>guessing machine</b>.</div></div>
+<div class="vis"><h3>Watch it write</h3>
+<div class="row" id="starts"></div>
+<div class="story" id="story"></div>
+<div class="cands" id="cands"></div>
+<div class="slide"><label for="temp">Creativity (temperature) <b id="tempLbl"></b></label><input type="range" id="temp" min="0" max="20" step="1" value="10"><div class="ends"><span>0 = same story every time</span><span>2 = wild and random</span></div></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="write" type="button">Write it</button></div>
+<p class="hint" id="tempHint">Move the slider and watch the bars change. Example numbers, made up for this activity.</p></div>`,
+on: tok => {
+  const ST = [
+    {s:'My game is about a', steps:[[['ninja',38],['dragon',30],['robot',22],['penguin',8],['sock',2]],[['who collects',45],['who hates',30],['who loves',23],['who sneezes',2]],[['coins',44],['lava',28],['pizza',18],['rainbows',8],['spaghetti',2]]]},
+    {s:'To win, the player must', steps:[[['reach the',46],['collect the',32],['escape the',20],['sing to the',2]],[['finish line',40],['golden key',35],['volcano',23],['moon cheese',2]],[['before time runs out',50],['without falling',35],['while dancing',13],['backwards',2]]]},
+    {s:'Once upon a', steps:[[['time',92],['hill',5],['block',3]],[['there lived a',55],['there was a',43],['there burped a',2]],[['brave',50],['tiny',30],['sleepy',18],['purple',2]],[['knight',40],['frog',35],['robot',23],['toaster',2]]]}
+  ];
+  let si = 0, busy = false, curOpts = null;
+  const T = () => +$('temp').value / 10;
+  const adj = opts => {
+    const t = T();
+    if(t < .05){ const m = Math.max(...opts.map(o=>o[1])); let done = false; return opts.map(o=>{ const top = !done && o[1]===m; if(top) done = true; return [o[0], top?100:0]; }); }
+    const w = opts.map(o=>Math.pow(o[1], 1/t)), s = w.reduce((a,b)=>a+b, 0);
+    return opts.map((o,i)=>[o[0], Math.round(w[i]/s*1000)/10]);
+  };
+  const label = () => { const t = T(); $('tempLbl').textContent = t.toFixed(1) + ' · ' + (t<.05 ? 'always the top word' : t<.7 ? 'careful' : t<1.3 ? 'normal' : 'wild!'); };
+  const refresh = () => { if(!curOpts) return; const a = adj(curOpts); [...$('cands').children].forEach((c,i)=>{ c.querySelector('.fill').style.width = a[i][1]+'%'; c.lastElementChild.textContent = Math.round(a[i][1])+'%'; }); };
+  const render = opts => { curOpts = opts; $('cands').innerHTML = opts.map(o=>`<div class="cand"><span>${esc(o[0])}</span><span class="track"><span class="fill"></span></span><span></span></div>`).join(''); $('cands').getBoundingClientRect(); refresh(); };
+  const drawStarts = () => $('starts').innerHTML = ST.map((x,i)=>`<button type="button" class="btn sm ${i===si?'on':'ghost'}" data-i="${i}">${esc(x.s)}...</button>`).join('');
+  const reset = () => { $('story').innerHTML = `${esc(ST[si].s)} <span class="cur"></span>`; render(ST[si].steps[0]); };
+  drawStarts(); label(); reset();
+  $('temp').oninput = () => { label(); refresh(); };
+  $('starts').onclick = e => { const b = e.target.closest('button'); if(!b||busy) return; si = +b.dataset.i; drawStarts(); reset(); };
+  $('write').onclick = async () => {
+    if(busy) return; busy = true; $('write').disabled = true; $('story').innerHTML = `${esc(ST[si].s)} <span class="cur"></span>`;
+    let words = [];
+    for(const opts of ST[si].steps){
+      render(opts);
+      await sleep(900); if(tok!==run) return;
+      const a = adj(opts), w = pick(a), wi = a.indexOf(w);
+      curOpts = null;
+      [...$('cands').children].forEach((c,i)=>c.classList.add(i===wi?'win':'lose'));
+      await sleep(550); if(tok!==run) return;
+      words.push(w[0]);
+      $('story').innerHTML = `${esc(ST[si].s)} ${words.map(x=>`<span class="w">${esc(x)}</span>`).join(' ')} <span class="cur"></span>`;
+      await sleep(350); if(tok!==run) return;
+    }
+    $('story').innerHTML = `${esc(ST[si].s)} ${words.map(x=>`<span class="w">${esc(x)}</span>`).join(' ')}<span class="w">.</span>`;
+    render(ST[si].steps[0]);
+    $('tempHint').textContent = T() < .05 ? 'At 0 it always picks the top word, so you get the same story every time. Try a higher number.' : 'Write it again. Will you get the same story? Try 0, then try 2.';
+    busy = false; $('write').disabled = false; $('write').textContent = 'Write it again';
+  };
+}},
+
+/* 4 */ {id:'likely-not-true', l:1, t:'Likely is not the same as true',
+h:()=>`<div class="txt"><span class="tag">Lesson 1 · How AI works</span><h2>Likely is not the same as true</h2>
+<p class="lead">The AI picks words that <b>sound</b> right. It doesn't check whether they <b>are</b> right.</p>
+<ul><li>It only learned from text up to a certain date, called its <b>knowledge cutoff</b>. Anything newer, it may not know.</li>
+<li>When it doesn't know, it often guesses anyway, and sounds just as sure.</li></ul>
+<div class="key">Sounding confident is <b>not</b> proof.</div></div>
+<div class="vis"><svg class="art" viewBox="0 0 420 120" role="img" aria-label="A timeline: the AI's knowledge fills up to a wall called the knowledge cutoff, and newer things after it are question marks">
+<rect x="14" y="62" width="392" height="10" rx="5" fill="#e7dfc9"/>
+<rect class="grow" x="14" y="54" width="262" height="26" rx="7" fill="#0b2a5e"/>
+<text x="145" y="44" text-anchor="middle" font-size="15" fill="#0b2a5e">What it learned</text>
+<rect x="282" y="26" width="10" height="80" rx="3" fill="#ff5a4e"/><text x="287" y="18" text-anchor="middle" font-size="14" fill="#ff5a4e">Knowledge cutoff</text>
+${[0,1,2].map(i=>`<g class="float" style="animation-delay:-${i}s"><rect x="${306+i*34}" y="52" width="28" height="28" rx="5" fill="#d9ccab"/><text x="${320+i*34}" y="72" text-anchor="middle" font-size="18" fill="#fff">?</text></g>`).join('')}
+<text x="356" y="104" text-anchor="middle" font-size="14" fill="#4b5a78">New stuff</text>
+</svg>
+<h3 style="margin-top:8px">Ask the AI something</h3>
+<div class="qs" id="qs"></div>
+<div class="ans"><svg viewBox="-12 -30 164 200" width="54" aria-hidden="true">${bot()}</svg><div class="bub" id="bub">Pick a question above.</div></div></div>`,
+on: tok => {
+  const Q = [
+    ['What is 7 × 8?','7 × 8 = 56.','ok','Likely AND true. Simple patterns like this are usually right.'],
+    ['What is the newest Roblox Studio feature?','The newest feature is definitely the one I read about the most!','warn','Might be out of date. Its knowledge stops at the cutoff, so check the real update notes.'],
+    ['Who won the football match last night?','Team Blue won, 3 to 1!','bad','It can\'t know this, so it guessed. It sounds sure, but it made it up.'],
+    ['Is there a "Make Game Fun" button in Studio?','Yes! It\'s in the Home tab, right next to Play.','bad','Made up. That button doesn\'t exist. This is called a hallucination.']
+  ];
+  let qi = -1, typing = 0;
+  const draw = () => $('qs').innerHTML = Q.map((q,i)=>`<button type="button" data-i="${i}" class="${i===qi?'on':''}">${esc(q[0])}</button>`).join('');
+  draw();
+  $('qs').onclick = async e => {
+    const b = e.target.closest('button'); if(!b) return; qi = +b.dataset.i; draw();
+    const q = Q[qi], my = ++typing, page = run;
+    const alive = () => my===typing && page===run;
+    $('bub').textContent = '';
+    for(let i=1;i<=q[1].length;i++){ $('bub').textContent = q[1].slice(0,i); await sleep(22); if(!alive()) return; }
+    await sleep(300); if(!alive()) return;
+    $('bub').insertAdjacentHTML('beforeend', `<br><span class="verd ${q[2]} pop">${esc(q[3])}</span>`);
+  };
+}},
+
+/* 5 */ {id:'prompt-darts', l:2, t:'Clear prompts hit the target',
+h:()=>`<div class="txt"><span class="tag">Lesson 2 · Prompts</span><h2>Clear prompts hit the target</h2>
+<p class="lead">A <b>prompt</b> is the instruction you give the AI. It can't read your mind, so a vague prompt makes it guess.</p>
+<p>Start with "Make a door." Tick ingredients to make it clearer, and watch the AI's guesses land closer to what you meant.</p>
+<div class="ing" id="ing"></div></div>
+<div class="vis"><svg class="art" viewBox="0 0 300 250" role="img" aria-label="A target. Each dart is one of the AI's guesses at what you meant." style="max-width:400px;margin:0 auto">
+<circle cx="150" cy="122" r="118" fill="#0b2a5e"/><circle cx="150" cy="122" r="88" fill="#f3ead3"/><circle cx="150" cy="122" r="58" fill="#0b2a5e"/><circle cx="150" cy="122" r="28" fill="#ff5a4e"/>
+<text x="150" y="128" text-anchor="middle" font-size="13" fill="#fff">what you</text><text x="150" y="142" text-anchor="middle" font-size="13" fill="#fff">meant</text>
+<g id="darts"></g></svg>
+<div class="pbox" id="pbox"></div>
+<div class="row" style="justify-content:space-between"><div class="res" id="res"></div><button class="btn" id="throw" type="button">Ask the AI</button></div></div>`,
+on: tok => {
+  const I = [
+    ['Say exactly which one','"at the end of level 1"',' at the end of level 1'],
+    ['Say what it should do','"opens when you touch it holding the gold key"',' that opens when a player holding the gold key touches it'],
+    ['Add the details you care about','"red, slides up slowly over 1 second"','. Make it red and have it slide up slowly over 1 second'],
+    ['Ask it to explain and test','"tell me which script you changed and how to test it"','. Then tell me which script you changed and how to test it']
+  ];
+  const on = I.map(()=>false);
+  let throwN = 0;
+  $('ing').innerHTML = I.map((x,i)=>`<label><input type="checkbox" id="ing${i}" data-i="${i}"><span>${esc(x[0])}<small>${esc(x[1])}</small></span></label>`).join('');
+  const prompt = () => 'Make a door' + I.map((x,i)=>on[i]?x[2]:'').join('') + '.';
+  const throwDarts = async () => {
+    const n = on.filter(Boolean).length, spread = [112,82,56,34,16][n];
+    $('pbox').textContent = prompt();
+    const g = $('darts'); g.innerHTML = ''; let hits = 0; const my = ++throwN, page = run;
+    const alive = () => my===throwN && page===run;
+    $('res').textContent = '';
+    for(let i=0;i<5;i++){
+      const a = Math.random()*Math.PI*2, r = spread*Math.sqrt(Math.random()), x = 150+Math.cos(a)*r, y = 122+Math.sin(a)*r;
+      if(r < 28) hits++;
+      g.insertAdjacentHTML('beforeend', `<g class="dart" style="transform:translate(150px,300px)"><line x1="0" y1="0" x2="10" y2="14" stroke="#4b5a78" stroke-width="3"/><circle r="7" fill="#ffd23f" stroke="#000" stroke-width="2"/></g>`);
+      const d = g.lastElementChild; d.getBoundingClientRect();
+      d.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+      await sleep(170); if(!alive()) return;
+    }
+    await sleep(400); if(!alive()) return;
+    $('res').textContent = `${hits} of 5 guesses hit what you meant. ` + (n<2 ? 'Too vague!' : n<4 ? 'Getting closer.' : 'Bullseye prompt!');
+  };
+  $('ing').onchange = e => { on[+e.target.dataset.i] = e.target.checked; throwDarts(); };
+  $('throw').onclick = throwDarts;
+  throwDarts();
+}},
+
+/* 6 */ {id:'small-steps', l:2, t:'Big jobs, small steps',
+h:()=>`<div class="txt"><span class="tag">Lesson 2 · Prompts</span><h2>Big jobs, small steps</h2>
+<p class="lead">Asking for "my whole tycoon game" in one go is like trying to jump to the top of the stairs.</p>
+<ul><li>Ask for <b>one small piece</b> at a time.</li><li><b>Test it</b> before asking for the next piece.</li><li>Small steps mean small bugs, and small bugs are easy to fix.</li></ul>
+<div class="key">One step, one test. Then the next step.</div></div>
+<div class="vis"><svg class="art" viewBox="0 0 420 230" role="img" aria-label="A block character and a staircase of four steps">
+<rect x="0" y="200" width="420" height="30" fill="#2aa866"/><rect x="0" y="200" width="420" height="7" fill="#7be3a8"/>
+${[0,1,2,3].map(i=>`<rect x="${130+i*68}" y="${200-(i+1)*42}" width="68" height="${(i+1)*42}" fill="${['#ffd23f','#16b39f','#2d5bb0','#ff5a4e'][i]}" stroke="#000" stroke-width="2"/><text x="${164+i*68}" y="${200-(i+1)*42+28}" text-anchor="middle" font-size="22" fill="#fff">${i+1}</text>`).join('')}
+<rect x="372" y="8" width="6" height="26" fill="#4b5a78"/><path d="M378 8 L404 15 L378 22 Z" fill="#ff5a4e"/>
+<g id="hero" style="transform:translate(60px,200px)"><rect x="-14" y="-40" width="28" height="22" rx="5" fill="#f3ead3" stroke="#000" stroke-width="2"/><rect x="-6" y="-34" width="4" height="6" rx="2" fill="#0b2a5e"/><rect x="3" y="-34" width="4" height="6" rx="2" fill="#0b2a5e"/><rect x="-12" y="-18" width="24" height="18" rx="4" fill="#0b2a5e"/></g>
+<text id="oops" x="80" y="120" font-size="22" fill="#ff5a4e" opacity="0">Too much at once!</text>
+</svg>
+<div class="row"><button class="btn ghost" id="leap" type="button">One giant leap</button><button class="btn" id="steps" type="button">Step by step</button></div>
+<div class="cap" id="cap"></div>
+<ol class="slist" id="slist"><li>Make a button that gives 1 coin when stepped on</li><li>Show the player's coins at the top of the screen</li><li>Add a shop wall that opens at 10 coins</li><li>Test everything, fix bugs, then add more</li></ol></div>`,
+on: tok => {
+  const hero = $('hero'), at = (x,y) => hero.style.transform = `translate(${x}px,${y}px)`;
+  let busy = false;
+  const lock = v => { busy = v; $('leap').disabled = v; $('steps').disabled = v; };
+  const lis = () => [...$('slist').children];
+  const home = () => { at(60,200); lis().forEach(li=>li.classList.remove('lit')); $('oops').setAttribute('opacity',0); };
+  $('leap').onclick = async () => {
+    if(busy) return; lock(true); home();
+    await sleep(300); if(tok!==run) return;
+    $('cap').textContent = 'Asking for the whole game at once...';
+    at(200,40); await sleep(300); if(tok!==run) return;
+    at(300,30); await sleep(300); if(tok!==run) return;
+    at(330,200); $('oops').setAttribute('opacity',1);
+    await sleep(300); if(tok!==run) return;
+    hero.classList.add('shake'); await sleep(700); if(tok!==run) return; hero.classList.remove('shake');
+    $('cap').textContent = 'Crash! Lots of bugs and no idea which part broke.';
+    at(60,200); lock(false);
+  };
+  $('steps').onclick = async () => {
+    if(busy) return; lock(true); home();
+    await sleep(300);
+    for(let i=0;i<4;i++){
+      if(tok!==run) return;
+      const x = 164+i*68, y = 200-(i+1)*42, px = i? 164+(i-1)*68 : 60;
+      at((px+x)/2, y-36); await sleep(260); if(tok!==run) return;
+      at(x, y); await sleep(260); if(tok!==run) return;
+      lis()[i].classList.add('lit');
+      $('cap').textContent = ['Step 1 done and tested.','Step 2 done and tested.','Step 3 done and tested.','Made it to the top!'][i];
+      await sleep(500);
+    }
+    if(tok===run) lock(false);
+  };
+}},
+
+/* 7 */ {id:'it-rereads', l:3, t:'It re-reads the whole chat',
+h:()=>`<div class="txt"><span class="tag">Lesson 3 · Context</span><h2>It re-reads the whole chat</h2>
+<p class="lead"><b>Context</b> is everything the AI can see: your messages, its answers, and any files you share.</p>
+<ul><li>The AI doesn't remember the way you do. <b>Every time it answers, it reads the whole conversation again</b> from the top.</li>
+<li>It can only hold so much at once. That limit is its <b>context window</b>. When the chat gets too long, the oldest messages fall out, and the AI forgets them.</li>
+<li>Longer messages fill the window faster.</li></ul>
+<div class="key">Good habit: <b>one task per chat</b>. New topic? Start a new chat.</div></div>
+<div class="vis"><div class="chatw"><div class="msgs" id="msgs"></div><div class="scan" id="scan"></div><div class="scanlbl" id="scanlbl">Re-reading everything...</div></div>
+<div class="stats"><div class="stat"><b id="sMsg">0</b><span>messages</span></div><div class="stat"><b id="sWords">0</b><span>words to re-read</span></div><div class="stat"><span id="sWinTxt">window 0% full</span><div class="focus"><i id="sWin" style="width:0"></i></div></div></div>
+<div class="sl2"><div class="slide"><label for="wpm">Words per message <b id="wpmLbl"></b></label><input type="range" id="wpm" min="10" max="150" step="10" value="60"></div>
+<div class="slide"><label for="win">Context window size <b id="winLbl"></b></label><input type="range" id="win" min="200" max="1500" step="100" value="600"></div></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="send" type="button">Send a message</button><button class="btn ghost" id="newchat" type="button">Start a new chat</button></div>
+<p class="hint" id="ctxHint"></p></div>`,
+on: tok => {
+  const U = ['Make the lava red.','Now make it glow.','Add a coin on level 2.','Make the coin spin.','Can the door need a key?','Make the jump higher.','Add a sound when I win.','Change the sky to sunset.','Add a timer.','Make level 3 harder.','Give the boss more health.','Add a shop.','Make the shop cheaper.','Fix the door again.'];
+  const A = ['Done! The lava is red.','It glows now.','Added a coin on level 2.','The coin spins.','The door needs the gold key now.','Jump is higher.','Added a win sound.','Sunset sky, done.','Added a 60-second timer.','Level 3 is harder.','Boss health is up.','Added a shop.','Prices are lower.','Fixed the door.'];
+  const Z = ['Sure. Which lava did you mean again? I can\'t see the start of our chat.','Wait, what colour was the lava meant to be? I\'ve forgotten.','Done! I made the lava blue. That\'s what you wanted, right?','Hmm, I\'ve lost the beginning. Can you remind me what we\'re making?'];
+  let n = 0, busy = false;
+  const wpm = () => +$('wpm').value, win = () => +$('win').value;
+  const over = () => n*wpm() > win();
+  const update = () => {
+    const total = n*wpm(), fits = Math.max(1, Math.floor(win()/wpm())), pct = Math.min(100, Math.round(total/win()*100));
+    $('wpmLbl').textContent = wpm()+' words'; $('winLbl').textContent = win().toLocaleString()+' words';
+    $('sMsg').textContent = n; $('sWords').textContent = Math.min(total, win()).toLocaleString();
+    $('sWin').style.width = pct+'%'; $('sWin').style.background = total>win() ? 'var(--coral)' : pct>70 ? 'var(--yellow)' : 'var(--teal)';
+    $('sWinTxt').textContent = total>win() ? 'full! forgetting' : `window ${pct}% full`;
+    const ms = [...$('msgs').children]; ms.forEach((m,i)=>m.classList.toggle('gone', i < ms.length - fits));
+    $('ctxHint').textContent = total>win()
+      ? `Only the newest ${fits} messages fit. The faded ones fell out of the window, so the AI can't see them any more. Try a bigger window or shorter messages.`
+      : `${fits} messages this long fit in the window. Keep sending and watch what happens when it's full.`;
+  };
+  const add = (cls, t) => { $('msgs').insertAdjacentHTML('beforeend', `<div class="msg ${cls}">${esc(t)}</div>`); n++; update(); };
+  update();
+  $('wpm').oninput = update; $('win').oninput = update;
+  $('send').onclick = async () => {
+    if(busy) return; busy = true; $('send').disabled = true;
+    const k = Math.floor(n/2);
+    add('u', U[k % U.length]);
+    await sleep(250); if(tok!==run) return;
+    const sc = $('scan'), dur = Math.min(3000, 300 + Math.min(n*wpm(), win())*2);
+    sc.style.transition = 'none'; sc.style.height = '0'; sc.style.opacity = '1'; $('scanlbl').style.opacity = 1;
+    sc.getBoundingClientRect();
+    sc.style.transition = `height ${dur}ms linear`; sc.style.height = '100%';
+    await sleep(dur + 100); if(tok!==run) return;
+    sc.style.opacity = '0'; $('scanlbl').style.opacity = 0;
+    add('a', over() ? Z[k % Z.length] : A[k % A.length]);
+    busy = false; $('send').disabled = false;
+  };
+  $('newchat').onclick = () => { if(busy) return; n = 0; $('msgs').innerHTML = ''; update(); };
+}},
+
+/* 8 */ {id:'tokens', l:3, t:'Text is cut into tokens',
+h:()=>`<div class="txt"><span class="tag">Lesson 3 · Context</span><h2>Text is cut into tokens</h2>
+<p class="lead">The AI doesn't read letters or whole words. It reads <b>tokens</b>: small chunks of text, like building blocks.</p>
+<ul><li>Short, common words are usually one token. Long words get split into pieces.</li>
+<li>Every AI has a limit on how many tokens it can look at at once: its <b>context window</b>.</li>
+<li>AI companies count tokens to work out how much a chat costs.</li></ul>
+<div class="key">Short, clear messages = fewer tokens = a happier AI.</div></div>
+<div class="vis"><h3>Type something and watch it break into blocks</h3>
+<label for="tokIn" class="hint" style="display:block;margin:0 0 6px">Your message</label>
+<input type="text" id="tokIn" value="Make the gigantic lava block glow bright orange!" autocomplete="off">
+<div class="bricks" id="bricks"></div>
+<div class="tcount" id="tcount"></div>
+<p class="hint">A rough split for this activity. Real AI tools cut text in their own way, but the idea is the same. A dot shows a space.</p></div>`,
+on: tok => {
+  const C = ['#ffd9d4','#d4f2ec','#fff0b8','#dbe6ff','#f2ddff'];
+  const draw = () => {
+    const txt = $('tokIn').value, parts = [];
+    (txt.match(/\s*[A-Za-z]+|\s*\d+|\s*[^\sA-Za-z\d]|\s+/g) || []).forEach(w => {
+      const lead = w.match(/^\s*/)[0], core = w.slice(lead.length);
+      if(core.length > 6 && /[A-Za-z]/.test(core)){ parts.push(lead+core.slice(0,4)); for(let i=4;i<core.length;i+=4) parts.push(core.slice(i,i+4)); }
+      else parts.push(w);
+    });
+    $('bricks').innerHTML = parts.map((p,i)=>`<span class="brick" style="background:${C[i%5]};animation-delay:${Math.min(i*55,1500)}ms">${esc(p.replace(/ /g,'·'))}</span>`).join('');
+    const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+    $('tcount').textContent = `${words} words → about ${parts.length} tokens`;
+  };
+  $('tokIn').oninput = draw; draw();
+}},
+
+/* 9 */ {id:'mcp-plug', l:4, t:'MCP is a universal plug',
+h:()=>`<div class="txt"><span class="tag">Lesson 4 · MCP</span><h2>MCP is a universal plug</h2>
+<p class="lead">On its own, a chat AI can only <b>talk</b>. To change your game, it needs a way to reach into Roblox Studio.</p>
+<ul><li><b>MCP</b> stands for <b>Model Context Protocol</b>: a shared set of rules for connecting AI tools to real apps.</li>
+<li>The app offers a list of <b>tools</b>, like "add a part" or "run a playtest". The AI can ask to use them.</li>
+<li>An AI coding assistant such as <b>Codex</b> can use MCP to build and test in Studio.</li></ul>
+<div class="key">AI + MCP = it can <b>do</b> things, not just <b>say</b> things.</div></div>
+<div class="vis" id="plugvis"><svg class="art" viewBox="0 0 420 200" role="img" aria-label="The AI's cable and plug sliding into a socket on Roblox Studio">
+<g transform="translate(8 40) scale(.72)">${bot()}</g>
+<path d="M112 120 C150 120 150 140 180 140" stroke="#4b5a78" stroke-width="6" fill="none"/>
+<g id="plug"><path d="M120 140 H178" stroke="#4b5a78" stroke-width="6"/><rect x="176" y="124" width="34" height="32" rx="6" fill="#ff5a4e"/><rect x="176" y="124" width="34" height="9" rx="5" fill="#ff8a7e"/><rect x="210" y="130" width="14" height="5" rx="2" fill="#a9b6cf"/><rect x="210" y="145" width="14" height="5" rx="2" fill="#a9b6cf"/></g>
+<rect x="312" y="40" width="100" height="140" rx="10" fill="#0b2a5e"/><rect x="320" y="58" width="84" height="80" rx="4" fill="#2d5bb0"/>
+<rect x="332" y="100" width="18" height="18" fill="#16b39f"/><rect x="354" y="88" width="18" height="30" fill="#ffd23f"/><rect x="376" y="108" width="12" height="10" fill="#ff5a4e"/>
+<text x="362" y="54" text-anchor="middle" font-size="12" fill="#fff">Roblox Studio</text>
+<rect x="306" y="124" width="14" height="32" rx="4" fill="#13223f"/>
+<g class="spark"><path d="M300 112 L292 100 M306 108 L306 94 M312 112 L320 100" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/></g>
+<text x="66" y="194" text-anchor="middle" font-size="13" fill="#0b2a5e">AI assistant</text>
+</svg>
+<div class="status" id="pstat">Not connected. The AI can only talk.</div>
+<div class="tools"><span>add a part</span><span>read a script</span><span>edit a script</span><span>run a playtest</span></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="plugBtn" type="button">Plug in</button></div></div>`,
+on: async tok => {
+  let conn = false;
+  const set = v => { conn = v; $('plugvis').classList.toggle('connected', v); $('plugBtn').textContent = v ? 'Unplug' : 'Plug in'; $('pstat').textContent = v ? 'Connected! Studio shows the AI the tools it can use:' : 'Not connected. The AI can only talk.'; };
+  $('plugBtn').onclick = () => set(!conn);
+  await sleep(900); if(tok===run && !conn) set(true);
+}},
+
+/* 10 */ {id:'mcp-request', l:4, t:'Watch a request travel',
+h:()=>`<div class="txt"><span class="tag">Lesson 4 · MCP</span><h2>Watch a request travel</h2>
+<p class="lead">Pick something to build, then send the request. Follow it through MCP into Studio and back again.</p>
+<ul><li>The AI decides <b>which tool</b> to use.</li><li>Studio does the real work and <b>reports back</b>.</li><li><b>You</b> decide which tools the AI is allowed to use. Untick one and see what happens.</li></ul>
+<div class="key">Last step, every time: <b>you</b> press Play and check.</div></div>
+<div class="vis"><div class="row" id="reqs" style="margin-bottom:12px"></div>
+<div class="perm"><span>The AI may:</span><label><input type="checkbox" id="pParts" checked> create parts</label><label><input type="checkbox" id="pScripts" checked> edit scripts</label></div>
+<div class="lane" id="lane">${[['you','You'],['ai','AI assistant'],['mcp','MCP'],['studio','Roblox Studio']].map(n=>`<div class="node">${ICON[n[0]]}<b>${n[1]}</b></div>`).join('')}<div class="wire"></div><div class="pkt" id="pkt"></div></div>
+<div class="view"><div class="bar">Roblox Studio: your game</div><svg class="art" viewBox="0 0 420 150" style="background:#9fd3f5"><rect x="0" y="112" width="420" height="38" fill="#7f8c99"/><rect x="0" y="112" width="420" height="6" fill="#a9b6c3"/><g id="built"></g><text id="blk" x="210" y="66" text-anchor="middle" font-size="36" fill="#ff5a4e" stroke="#fff" stroke-width="1.5" opacity="0">BLOCKED</text></svg></div>
+<div class="say" id="say">Pick a request, then press Send.</div>
+<div class="row" style="margin-top:12px"><button class="btn" id="sendReq" type="button">Send</button></div></div>`,
+on: tok => {
+  const NAME = {parts:'create parts', scripts:'edit scripts'};
+  const R = [
+    {b:'Red checkpoint pad', need:['parts'], p:'Add a red checkpoint pad at the end of the level.', tool:'create a part', draw:x=>`<g class="dropin"><rect x="${x}" y="100" width="70" height="12" rx="3" fill="#ff5a4e" stroke="#000" stroke-width="2"/><rect x="${x}" y="100" width="70" height="4" rx="2" fill="#ff8a7e"/></g>`},
+    {b:'Yellow tower', need:['parts'], p:'Build a tall yellow tower out of three blocks.', tool:'create a part (three times)', draw:x=>`<g class="dropin">${[0,1,2].map(i=>block(x+8,78-i*32,34,'#ffd23f','#ffe680','#d9ab17')).join('')}</g>`},
+    {b:'Spinning coin', need:['parts','scripts'], p:'Add a gold coin that spins.', tool:'create a part, then edit a script', draw:x=>`<g class="dropin"><ellipse class="spinY" cx="${x+30}" cy="80" rx="22" ry="22" fill="#ffd23f" stroke="#b8901a" stroke-width="4"/></g>`}
+  ];
+  let ri = 0, busy = false, built = 0;
+  const drawReqs = () => $('reqs').innerHTML = R.map((r,i)=>`<button type="button" class="btn sm ${i===ri?'on':'ghost'}" data-i="${i}">${r.b}</button>`).join('');
+  drawReqs();
+  $('reqs').onclick = e => { const b = e.target.closest('button'); if(!b||busy) return; ri = +b.dataset.i; drawReqs(); };
+  const allowed = k => $(k==='parts' ? 'pParts' : 'pScripts').checked;
+  const nodes = () => [...$('lane').querySelectorAll('.node')];
+  const go = (i, back, no) => { nodes().forEach((n,j)=>{ n.classList.toggle('on', j===i && !no); n.classList.toggle('no', j===i && !!no); }); const p = $('pkt'); p.classList.add('go'); p.classList.toggle('back', !!back); p.style.left = (12.5 + i*25) + '%'; };
+  const say = (h, t) => $('say').innerHTML = `<b>${esc(h)}</b> ${esc(t)}`;
+  $('sendReq').onclick = async () => {
+    if(busy) return; busy = true; $('sendReq').disabled = true; $('blk').setAttribute('opacity', 0);
+    const r = R[ri], blocked = r.need.find(k => !allowed(k));
+    const steps = [
+      [0,0,'You ask:',`"${r.p}"`],
+      [1,0,'The AI plans:',`it needs Studio's "${r.tool}" tool.`],
+      [2,0,'Through MCP:','the AI sends the request in a form Studio understands.']
+    ].concat(blocked ? [
+      [3,0,'Studio checks:',`the AI isn't allowed to ${NAME[blocked]}. Blocked!`,1],
+      [2,1,'Studio reports back:','"Not allowed." Nothing in your game changed.'],
+      [1,1,'The AI tells you:',`"I need permission to ${NAME[blocked]}. Turn it on if you want me to."`],
+      [0,1,'You decide:','tick the box if you trust this change, or say no. You\'re the boss.']
+    ] : [
+      [3,0,'Studio does the work:','the new thing appears in your game!'],
+      [2,1,'Studio reports back:','"Done." (or an error, if something went wrong).'],
+      [1,1,'The AI tells you:','what it did and how to check it.'],
+      [0,1,'Your turn:','press Play and look. Did it do exactly what you asked?']
+    ]);
+    for(const [i,back,h,t,no] of steps){
+      go(i, back, no); say(h, t);
+      if(i===3 && !back){
+        if(no) $('blk').setAttribute('opacity', 1);
+        else { if(built>=4){ $('built').innerHTML=''; built=0; } $('built').insertAdjacentHTML('beforeend', r.draw(30 + built*95)); built++; }
+      }
+      await sleep(1500); if(tok!==run) return;
+    }
+    busy = false; $('sendReq').disabled = false;
+  };
+}},
+
+/* 11 */ {id:'made-up', l:5, t:'AI can make things up',
+h:()=>`<div class="txt"><span class="tag">Lesson 5 · Limits of AI</span><h2>AI can make things up</h2>
+<p class="lead">When the AI gives a confident answer that isn't true, it's called a <b>hallucination</b>.</p>
+<p>Real or made up? Decide whether you'd trust each answer or check it first.</p>
+<div class="spot" id="spot"></div></div>
+<div class="vis"><div id="hwrap"></div>
+<div class="row" style="justify-content:space-between"><span class="hint" style="margin:0">It sounds sure. That doesn't make it real.</span><button class="btn ghost sm" id="replay" type="button">Replay</button></div></div>`,
+on: tok => {
+  const art = () => `<svg class="art" viewBox="0 0 420 220" role="img" aria-label="The robot confidently suggests a code command; a magnifying glass checks it and a stamp says MADE UP">
+<g transform="translate(6 56) scale(.78)">${bot()}</g>
+<g transform="translate(140 30)"><rect width="270" height="88" rx="14" fill="#fff" stroke="#000" stroke-width="3"/><path d="M12 86 L-4 110 L36 86" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="round"/><rect x="10" y="82" width="30" height="7" fill="#fff"/>
+<text x="16" y="30" font-size="16" fill="#0b2a5e">Easy! Just type this and</text><text x="16" y="50" font-size="16" fill="#0b2a5e">your game is finished:</text>
+<text x="16" y="74" font-size="15" fill="#ff5a4e" style="font-family:ui-monospace,Menlo,monospace">game:MakeEverythingFun()</text></g>
+<g class="mag"><g transform="translate(150 150)"><circle r="26" fill="#ffffff59" stroke="#0b2a5e" stroke-width="7"/><rect x="16" y="16" width="12" height="34" rx="5" fill="#0b2a5e" transform="rotate(-45 22 33)"/></g></g>
+<g class="stamp"><g transform="translate(250 160)"><rect x="-80" y="-24" width="160" height="48" rx="8" fill="none" stroke="#ff5a4e" stroke-width="6"/><text y="11" text-anchor="middle" font-size="30" fill="#ff5a4e">MADE UP</text></g></g></svg>`;
+  $('hwrap').innerHTML = art();
+  const Q = [
+    ['"To test your game in Roblox Studio, press the Play button."',0,'True. Play lets you test your game inside Studio.'],
+    ['"Just add game:MakeEverythingFun() and your game is done!"',1,'Made up. There\'s no magic command like that.'],
+    ['"The newest Studio update came out yesterday."',1,'Check it! Its knowledge has a cutoff date, so it can\'t know about yesterday.'],
+    ['"Your script has no bugs, I promise."',1,'Never take its word for it. Press Play and test.']
+  ];
+  const draw = () => $('spot').innerHTML = Q.map((q,i)=>{ const a = S.spot[i]; return `<div class="sq"><p>${esc(q[0])}</p><div class="row">${['Trust it','Check it'].map((t,j)=>`<button type="button" data-q="${i}" data-a="${j}" class="${a===j?'pick':''}">${t}</button>`).join('')}</div>${a<0?'':`<div class="fb ${a===q[1]?'ok':'no'}">${a===q[1]?'Good call. ':'Not quite. '}${esc(q[2])}</div>`}</div>`; }).join('');
+  draw();
+  $('spot').onclick = e => { const b = e.target.closest('button'); if(!b) return; S.spot[+b.dataset.q] = +b.dataset.a; draw(); save(); };
+  $('replay').onclick = () => { $('hwrap').innerHTML = ''; $('hwrap').getBoundingClientRect(); $('hwrap').innerHTML = art(); };
+}},
+
+/* 12 */ {id:'blind-spots', l:5, t:'Other blind spots',
+h:()=>`<div class="txt"><span class="tag">Lesson 5 · Limits of AI</span><h2>Other blind spots</h2>
+<p class="lead">AI is a great helper, but it has blind spots. Knowing them makes you a smarter builder.</p>
+<p>Tap each card to see an example.</p>
+<div class="key">When in doubt, <b>test it</b> or ask a teacher.</div></div>
+<div class="vis"><div class="cards" id="cards"></div></div>`,
+on: tok => {
+  const C = [
+    ['#ffd23f','#d9ab17','Its knowledge gets old','It learned up to a cutoff date.','You ask about a brand-new Studio feature and it describes an old one instead.'],
+    ['#16b39f','#0f8f7f','It can be unfair','It learned from text people wrote, including their unfair ideas (bias).','Ask for "a story about a scientist" ten times and the scientist might always be the same kind of person.'],
+    ['#2d5bb0','#1d3f80','It doesn\'t know your goal','It only knows what you wrote, not what you imagine.','You ask for "a harder level" and it makes it impossible, when you wanted it just a bit harder.'],
+    ['#a06cd5','#7c4db0','It can\'t see your screen','Unless you show it, it has to guess.','You say "the button is broken" and it has to guess which button you mean.']
+  ];
+  $('cards').innerHTML = C.map(c=>`<button type="button" class="card"><svg viewBox="0 0 40 40" aria-hidden="true">${block(3,3,34,c[0],'#ffffff80',c[1])}</svg><b>${esc(c[2])}</b><small>${esc(c[3])} Tap for an example.</small><div class="ex">${esc(c[4])}</div></button>`).join('');
+  $('cards').onclick = e => { const b = e.target.closest('.card'); if(b) b.classList.toggle('open'); };
+}},
+
+/* 13 */ {id:'keep-it-private', l:6, t:'Keep private things private',
+h:()=>`<div class="txt"><span class="tag">Lesson 6 · Use AI well</span><h2>Keep private things private</h2>
+<p class="lead">An AI chat isn't a diary. What you type may be stored, so keep personal details out.</p>
+<ul><li>Never share your full name, address, school, phone number or passwords.</li><li>No photos of you or your friends.</li><li>Talk about your <b>game</b>, not about <b>you</b>.</li></ul>
+<div class="key">If you wouldn't shout it across the playground, don't type it to an AI.</div></div>
+<div class="vis"><h3>Sorting game: share it or keep it private?</h3>
+<div id="itemBox" style="min-height:120px"></div>
+<div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="bShare" type="button" style="background:var(--teal);box-shadow:0 4px 0 #0b7a6b">OK to share</button><button class="btn" id="bKeep" type="button">Keep private</button></div>
+<div class="bins"><div class="bin ok" id="binOk"><b>OK to share</b><div class="n" id="nOk">0</div></div><div class="bin no" id="binNo"><b>Keep private</b><div class="n" id="nNo">0</div></div></div>
+<div class="cap" id="sortFb"></div></div>`,
+on: tok => {
+  const ITEMS = [['Your home address',1],['"My jump script makes me fall through the floor"',0],['Your password',1],['"What does \'attempt to index nil\' mean?"',0],['The name of your school',1],['"Make the coin spin faster"',0],['A photo of you and your friends',1],['Your phone number',1],['"Ideas for a lava level"',0]];
+  let i = 0, right = 0, nOk = 0, nNo = 0, busy = false;
+  const restart = () => { i = right = nOk = nNo = 0; $('nOk').textContent = 0; $('nNo').textContent = 0; $('bShare').hidden = $('bKeep').hidden = false; $('sortFb').textContent = ''; show(); };
+  const show = () => {
+    if(i >= ITEMS.length){
+      $('itemBox').innerHTML = `<div class="item pop"><small>All sorted!</small>${right} of ${ITEMS.length} right</div>`;
+      $('bShare').hidden = $('bKeep').hidden = true;
+      $('sortFb').style.color = 'var(--ink)';
+      $('sortFb').innerHTML = (right===ITEMS.length ? 'Perfect! You know what to keep private. ' : '') + '<button class="btn ghost sm" id="again" type="button">Play again</button>';
+      $('again').onclick = restart; return;
+    }
+    $('itemBox').innerHTML = `<div class="item pop" id="item"><small>Item ${i+1} of ${ITEMS.length}</small>${esc(ITEMS[i][0])}</div>`;
+  };
+  const choose = async priv => {
+    if(busy || i >= ITEMS.length) return; busy = true;
+    const good = ITEMS[i][1] === priv, bin = priv ? $('binNo') : $('binOk');
+    $('item').classList.add(priv ? 'toR' : 'toL');
+    await sleep(420); if(tok!==run) return;
+    bin.classList.add('hit');
+    if(priv) $('nNo').textContent = ++nNo; else $('nOk').textContent = ++nOk;
+    if(good) right++;
+    $('sortFb').textContent = good ? 'Correct!' : (ITEMS[i][1] ? 'Careful! That\'s personal. Keep it private.' : 'That one is fine to share. It\'s about your game, not you.');
+    $('sortFb').style.color = good ? '#0b7a6b' : 'var(--coral-d)';
+    await sleep(500); if(tok!==run) return; bin.classList.remove('hit');
+    i++; show(); busy = false;
+  };
+  $('bShare').onclick = () => choose(0);
+  $('bKeep').onclick = () => choose(1);
+  show();
+}},
+
+/* 14 */ {id:'before-enter', l:6, t:'Before you press Enter',
+h:()=>`<div class="txt"><span class="tag">Lesson 6 · Use AI well</span><h2>Before you press Enter</h2>
+<p class="lead">You're the game director. The AI is your helper. Directors give clear jobs and check the results.</p>
+<h3>When NOT to use AI</h3>
+<ul><li>Coming up with your game idea. That's the fun part, and it should be yours.</li><li>When you can't check if the answer is right.</li><li>When the task needs private information.</li><li>When you're learning something new and should try it yourself first.</li></ul></div>
+<div class="vis"><h3>Tick every box to unlock Enter</h3>
+<div class="check" id="pre"></div>
+<button class="enter" id="enter" type="button" disabled>Enter</button>
+<div class="sendrow" id="sendrow"></div></div>`,
+on: tok => {
+  const P = ['I asked for one small, clear job','I said which script or part I mean','There\'s no personal information in it','I\'ll test whatever it gives me','The idea is still mine'];
+  $('pre').innerHTML = P.map((p,i)=>`<label><input type="checkbox" id="pre${i}"><span>${esc(p)}</span></label>`).join('');
+  const all = () => P.every((_,i)=>$('pre'+i).checked);
+  $('pre').onchange = () => { $('enter').disabled = !all(); };
+  $('enter').onclick = async () => {
+    $('sendrow').innerHTML = `<span class="pbub launch">"Make the coin on level 1 spin and play a sound when collected."</span>`;
+    await sleep(750); if(tok!==run) return;
+    $('sendrow').innerHTML = `<svg viewBox="-12 -30 164 200" width="48" aria-hidden="true">${bot()}</svg><span class="pbub pop" style="background:var(--navy)">Great prompt! Here's my plan. Test it when I'm done.</span>`;
+  };
+}},
+
+/* 15 */ {id:'test-loop', l:7, t:'Ask, read, test, fix',
+h:()=>`<div class="txt"><span class="tag">Lesson 7 · Check its work</span><h2>Ask, read, test, fix</h2>
+<p class="lead">Real developers check every change, whether a person or an AI wrote it. Go round this loop until your game works.</p>
+<div class="key" id="loopCap" style="min-height:100px"></div></div>
+<div class="vis"><svg class="art" viewBox="0 0 320 320" role="img" aria-label="A loop with four stations: ask, read, test and fix, with a runner going round" style="max-width:420px;margin:0 auto">
+<circle cx="160" cy="160" r="110" fill="none" stroke="#d9ccab" stroke-width="10" stroke-dasharray="4 14" stroke-linecap="round"/>
+${[['Ask',160,50],['Read',270,160],['Test',160,270],['Fix',50,160]].map((s,i)=>`<g class="st" id="st${i}"><rect x="${s[1]-42}" y="${s[2]-22}" width="84" height="44" rx="10" fill="#0b2a5e" stroke="#000" stroke-width="3"/><text x="${s[1]}" y="${s[2]+8}" text-anchor="middle" font-size="22" fill="#ffd23f">${s[0]}</text></g>`).join('')}
+<g class="orbit"><g transform="rotate(45 160 160)"><circle cx="160" cy="50" r="12" fill="#ff5a4e" stroke="#000" stroke-width="3"/></g></g>
+<text x="160" y="156" text-anchor="middle" font-size="18" fill="#0b2a5e">Repeat until</text><text x="160" y="178" text-anchor="middle" font-size="18" fill="#0b2a5e">it works!</text>
+</svg></div>`,
+on: tok => {
+  const T = [['Ask','Give the AI one clear, small job, with the right context.'],['Read','Look at what it changed. Can you explain it in your own words?'],['Test','Press Play in Studio. Does it do what you wanted? Try to break it.'],['Fix','Something wrong? Tell the AI what you expected and what actually happened.']];
+  let k = 0;
+  const step = () => { [0,1,2,3].forEach(i=>$('st'+i)?.classList.toggle('on', i===k)); $('loopCap').innerHTML = `<b>${T[k][0]}:</b> ${esc(T[k][1])}`; k = (k+1)%4; };
+  step(); every(step, 2000);
+}},
+
+/* 16 */ {id:'bug-hunt', l:7, t:'Bug hunt',
+h:()=>`<div class="txt"><span class="tag">Lesson 7 · Check its work</span><h2>Bug hunt</h2>
+<p class="lead">You asked: <i>"Make the lava send players back to the start when they touch it."</i> The AI wrote this Luau script.</p>
+<p>First press <b>Play</b> to test it. Then click the line you think is wrong.</p>
+<div class="code" id="code"></div>
+<p class="hint">Tip: in Studio, the Output window shows errors in red. This bug shows no error, so only testing finds it.</p></div>
+<div class="vis"><div class="view" style="margin-top:0"><div class="bar">Playtest</div><svg class="art" viewBox="0 0 420 200" style="background:#9fd3f5">
+<rect x="0" y="150" width="420" height="50" fill="#7f8c99"/><rect x="0" y="150" width="420" height="6" fill="#a9b6c3"/>
+<rect x="30" y="142" width="70" height="10" rx="3" fill="#16b39f"/><text x="65" y="176" text-anchor="middle" font-size="14" fill="#fff">Start</text>
+<rect class="glow" x="210" y="140" width="110" height="14" rx="3" fill="#ff7a1a"/><rect x="210" y="140" width="110" height="5" rx="2" fill="#ffd23f"/><text x="265" y="178" text-anchor="middle" font-size="14" fill="#fff">Lava</text>
+<g id="pl" style="transform:translate(65px,142px)"><rect x="-12" y="-46" width="24" height="20" rx="5" fill="#f3ead3" stroke="#000" stroke-width="2"/><rect x="-5" y="-40" width="4" height="6" rx="2" fill="#0b2a5e"/><rect x="2" y="-40" width="4" height="6" rx="2" fill="#0b2a5e"/><rect x="-11" y="-26" width="22" height="18" rx="4" fill="#2d5bb0"/><rect x="-9" y="-8" width="7" height="8" fill="#13223f"/><rect x="2" y="-8" width="7" height="8" fill="#13223f"/></g>
+<text id="plTxt" x="210" y="40" text-anchor="middle" font-size="20" fill="#0b2a5e"></text>
+</svg></div>
+<div class="row" style="margin-top:14px"><button class="btn" id="play" type="button">Play</button></div>
+<div class="cap" id="bugFb"></div></div>`,
+on: tok => {
+  const L = ['-- Lava: send players back to the start','local lava = script.Parent','','lava.Touched:Connect(function(hit)','    local humanoid = hit.Parent:FindFirstChild("Humanoid")','    if humanoid then','        humanoid.Health = 100','    end','end)'];
+  const BUG = 6; let fixed = false, busy = false;
+  const draw = () => $('code').innerHTML = L.map((l,i)=>`<button type="button" class="ln ${fixed&&i===BUG?'fixed':''}" data-i="${i}"><i>${i+1}</i>${esc(i===BUG&&fixed?'        humanoid.Health = 0  -- fixed! 0 health = respawn':l)}</button>`).join('');
+  draw();
+  $('code').onclick = e => {
+    const b = e.target.closest('.ln'); if(!b || fixed) return; const i = +b.dataset.i;
+    if(i === BUG){ fixed = true; draw(); $('bugFb').textContent = 'Found it! Health = 100 means full health, so the lava never hurt anyone. Press Play again to test the fix.'; $('bugFb').style.color = '#0b7a6b'; }
+    else { b.classList.add('bad','shake'); timers.push(setTimeout(()=>b.classList.remove('bad','shake'), 700)); $('bugFb').textContent = 'Not that line. Look for the line that changes the player\'s health.'; $('bugFb').style.color = 'var(--coral-d)'; }
+  };
+  $('play').onclick = async () => {
+    if(busy) return; busy = true; $('play').disabled = true; const pl = $('pl');
+    $('plTxt').textContent = ''; pl.style.transition = 'none'; pl.style.transform = 'translate(65px,142px)'; pl.getBoundingClientRect(); pl.style.transition = '';
+    pl.style.transform = 'translate(265px,142px)';
+    await sleep(1400); if(tok!==run) return;
+    if(fixed){ pl.classList.add('poof'); await sleep(1000); if(tok!==run) return; pl.classList.remove('poof'); pl.style.transition = 'none'; pl.style.transform = 'translate(65px,142px)'; $('plTxt').textContent = 'It works! Back to the start.'; }
+    else { $('plTxt').textContent = 'Nothing happened... the lava didn\'t work.'; if(!$('bugFb').textContent){ $('bugFb').textContent = 'The test failed. Now click the line you think is wrong.'; $('bugFb').style.color = 'var(--ink)'; } }
+    busy = false; $('play').disabled = false;
+  };
+}},
+
+/* 17 */ {id:'tweak-variables', l:7, t:'Change the variables',
+h:()=>`<div class="txt"><span class="tag">Lesson 7 · Check its work</span><h2>Change the variables</h2>
+<p class="lead">A <b>variable</b> is a name that holds a value, like <code>WALK_SPEED = 16</code>. Change the number and your game changes.</p>
+<ul><li>Move the sliders and watch the script change.</li><li>Press <b>Play</b> to test what your numbers do.</li><li>Change one number at a time, so you know what made the difference.</li></ul>
+<div class="code" id="vcode"></div>
+<p class="hint">Small number changes like these are often quicker to make yourself than to ask the AI.</p></div>
+<div class="vis"><div class="view" style="margin-top:0"><div class="bar">Playtest</div><svg class="art" viewBox="0 0 420 200" style="background:#9fd3f5">
+<rect x="0" y="150" width="205" height="50" fill="#7f8c99"/><rect x="0" y="150" width="205" height="6" fill="#a9b6c3"/>
+<rect x="260" y="150" width="160" height="50" fill="#7f8c99"/><rect x="260" y="150" width="160" height="6" fill="#a9b6c3"/>
+<rect class="glow" x="205" y="158" width="55" height="42" fill="#ff7a1a"/><rect x="205" y="158" width="55" height="5" fill="#ffd23f"/>
+<text x="232" y="190" text-anchor="middle" font-size="12" fill="#fff">Lava</text>
+<rect x="20" y="142" width="44" height="8" rx="3" fill="#16b39f"/>
+<g id="coins">${[300,335,370].map(x=>`<g data-x="${x}"><ellipse cx="${x}" cy="128" rx="9" ry="9" fill="#ffd23f" stroke="#b8901a" stroke-width="3"/></g>`).join('')}</g>
+<rect x="398" y="98" width="5" height="52" fill="#4b5a78"/><path d="M403 98 L418 105 L403 112 Z" fill="#ff5a4e"/>
+<g id="vp" transform="translate(40 150)"><rect x="-12" y="-46" width="24" height="20" rx="5" fill="#f3ead3" stroke="#000" stroke-width="2"/><rect x="-5" y="-40" width="4" height="6" rx="2" fill="#0b2a5e"/><rect x="2" y="-40" width="4" height="6" rx="2" fill="#0b2a5e"/><rect x="-11" y="-26" width="22" height="18" rx="4" fill="#2d5bb0"/><rect x="-9" y="-8" width="7" height="8" fill="#13223f"/><rect x="2" y="-8" width="7" height="8" fill="#13223f"/></g>
+<g transform="translate(10 10)"><rect width="104" height="14" rx="4" fill="#0b2a5e"/><rect id="hpbar" x="2" y="2" width="100" height="10" rx="3" fill="#16b39f"/><text x="52" y="30" text-anchor="middle" font-size="13" fill="#0b2a5e" id="hptxt">Health 100</text></g>
+<text id="score" x="410" y="24" text-anchor="end" font-size="16" fill="#0b2a5e">Score 0</text>
+<text id="vmsg" x="210" y="62" text-anchor="middle" font-size="18" fill="#0b2a5e"></text>
+</svg></div>
+<div class="sl2" id="vsl"></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="vplay" type="button">Play</button><button class="btn ghost" id="vreset" type="button">Reset numbers</button></div>
+<div class="res" id="vres"></div></div>`,
+on: tok => {
+  const V = [
+    {k:'WALK_SPEED', min:4, max:40, step:2, d:16, ends:['slow','fast']},
+    {k:'JUMP_HEIGHT', min:1, max:14, step:1, d:7, ends:['tiny hop','huge jump']},
+    {k:'LAVA_DAMAGE', min:0, max:100, step:10, d:100, ends:['harmless','deadly']},
+    {k:'COIN_VALUE', min:1, max:10, step:1, d:1, ends:['1 point','10 points']}
+  ];
+  const val = {}; V.forEach(v => val[v.k] = v.d);
+  $('vsl').innerHTML = V.map(v=>`<div class="slide"><label for="v_${v.k}"><code>${v.k}</code> <b id="vl_${v.k}">${v.d}</b></label><input type="range" id="v_${v.k}" data-k="${v.k}" min="${v.min}" max="${v.max}" step="${v.step}" value="${v.d}"><div class="ends"><span>${v.ends[0]}</span><span>${v.ends[1]}</span></div></div>`).join('');
+  const num = k => `<span class="num" data-n="${k}">${val[k]}</span>`;
+  const lines = () => [
+    `<span class="cm">-- My obby settings</span>`,
+    `local WALK_SPEED = ${num('WALK_SPEED')}`,
+    `local JUMP_HEIGHT = ${num('JUMP_HEIGHT')}`,
+    `local LAVA_DAMAGE = ${num('LAVA_DAMAGE')}`,
+    `local COIN_VALUE = ${num('COIN_VALUE')}`,
+    ``,
+    `humanoid.WalkSpeed = WALK_SPEED`,
+    `humanoid.JumpHeight = JUMP_HEIGHT`
+  ];
+  const drawCode = changed => {
+    $('vcode').innerHTML = lines().map((l,i)=>`<div class="vline"><i>${i+1}</i><span>${l}</span></div>`).join('');
+    if(changed){ const el = $('vcode').querySelector(`[data-n="${changed}"]`); el?.classList.add('flash'); }
+  };
+  drawCode();
+  $('vsl').oninput = e => { const k = e.target.dataset.k; if(!k) return; val[k] = +e.target.value; $('vl_'+k).textContent = val[k]; drawCode(k); };
+  $('vreset').onclick = () => { if(busy) return; V.forEach(v=>{ val[v.k] = v.d; $('v_'+v.k).value = v.d; $('vl_'+v.k).textContent = v.d; }); drawCode(); $('vres').textContent = ''; };
+
+  let busy = false;
+  const vp = $('vp');
+  const put = (x, y) => vp.setAttribute('transform', `translate(${x.toFixed(1)} ${(150 - y).toFixed(1)})`);
+  const setHp = hp => { $('hpbar').setAttribute('width', hp); $('hpbar').setAttribute('fill', hp>60 ? '#16b39f' : hp>0 ? '#ffd23f' : '#ff5a4e'); $('hptxt').textContent = 'Health ' + hp; };
+  $('vplay').onclick = () => {
+    if(busy) return; busy = true; $('vplay').disabled = true; $('vreset').disabled = true; $('vsl').querySelectorAll('input').forEach(i=>i.disabled = true);
+    const ws = val.WALK_SPEED, jh = val.JUMP_HEIGHT, dmg = val.LAVA_DAMAGE, cv = val.COIN_VALUE;
+    const vx = ws*9, T = .2 + jh*.06, H = jh*8;
+    let x = 40, y = 0, t = 0, phase = 'run', airT = 0, jumped = false, hit = false, hp = 100, got = 0;
+    [...$('coins').children].forEach(c => c.style.opacity = 1);
+    setHp(100); $('score').textContent = 'Score 0'; $('vmsg').textContent = ''; $('vres').textContent = '';
+    vp.classList.remove('poof'); put(x, y);
+    const inLava = () => x > 207 && x < 258;
+    const finish = (msg, notes) => {
+      $('vmsg').textContent = msg;
+      $('vres').innerHTML = notes;
+      busy = false; $('vplay').disabled = false; $('vreset').disabled = false; $('vsl').querySelectorAll('input').forEach(i=>i.disabled = false);
+    };
+    const step = dt => {
+      t += dt;
+      if(phase === 'air'){
+        airT += dt; x += vx*dt;
+        y = airT >= T ? 0 : H*4*(airT/T)*(1-airT/T);
+        if(airT >= T) phase = 'run';
+      } else {
+        x += vx*dt;
+        if(!jumped && x >= 190){ jumped = true; phase = 'air'; airT = 0; }
+        y = inLava() ? -8 : 0;
+      }
+      if(phase === 'run' && inLava() && !hit){
+        hit = true; hp = Math.max(0, 100 - dmg); setHp(hp);
+        if(hp === 0) return 'dead';
+      }
+      [...$('coins').children].forEach(c => { if(c.style.opacity !== '0' && x >= +c.dataset.x){ c.style.opacity = 0; got++; $('score').textContent = 'Score ' + got*cv; } });
+      if(x >= 400) return 'done';
+      return '';
+    };
+    const end = r => {
+      if(r === 'dead'){
+        vp.classList.add('poof');
+        const tip = jh < 5 ? 'Try a bigger <code>JUMP_HEIGHT</code>.' : ws < 14 ? 'Too slow to get across. Try a bigger <code>WALK_SPEED</code>.' : 'Try a bigger <code>JUMP_HEIGHT</code> or <code>WALK_SPEED</code>.';
+        setTimeout(() => { if(tok!==run) return; vp.classList.remove('poof'); put(40, 0); finish('Fell in the lava! Back to the start.', `The jump didn't reach the other side. ${tip}`); }, RM ? 0 : 1000);
+        return;
+      }
+      const notes = [`Finished in <b>${t.toFixed(1)} seconds</b>.`, `Health left: <b>${hp}</b>.`, `Score: 3 coins × ${cv} = <b>${got*cv}</b>.`];
+      if(hit && dmg === 0) notes.push('The lava did no damage at all. Is that what you wanted?');
+      else if(hit) notes.push('Fell in the lava but survived, because <code>LAVA_DAMAGE</code> is less than 100.');
+      if(ws >= 30) notes.push('Super fast! Is the level still a challenge?');
+      if(ws <= 8) notes.push('Sooo slow. Players might get bored.');
+      if(jh >= 12) notes.push('Huge jump! Players could skip parts of your level.');
+      finish(hit ? 'Made it, but ouch!' : 'Cleared it!', notes.join(' '));
+    };
+    if(RM){ let r = ''; while(!r) r = step(1/60); put(x, y); end(r); return; }
+    let last = performance.now();
+    const loop = () => {
+      if(tok !== run) return;
+      const now = performance.now();
+      let left = Math.min(1, (now - last)/1000), r = ''; last = now;
+      while(left > 0 && !r){ const dt = Math.min(1/60, left); left -= dt; r = step(dt); }
+      put(x, y);
+      if(r) end(r); else timers.push(setTimeout(loop, 16));
+    };
+    timers.push(setTimeout(loop, 16));
+  };
+}},
+
+/* 18 */ {id:'quiz', l:8, t:'Earn your AI Explorer badge',
+h:()=>`<div class="txt"><span class="tag">Final quiz</span><h2>Earn your AI Explorer badge</h2>
+<p class="lead">Six questions about everything you've learned. Pick an answer for each one, then check your score.</p>
+<div class="row"><button class="btn" id="mark" type="button">Check my answers</button><button class="btn ghost" id="redo" type="button">Start again</button></div>
+<div class="badge" id="badge"><svg viewBox="0 0 84 84" aria-hidden="true"><path d="M42 4 L76 22 V62 L42 80 L8 62 V22 Z" fill="#0b2a5e"/><path d="M42 14 L67 27 V57 L42 70 L17 57 V27 Z" fill="#ff5a4e"/><rect x="31" y="28" width="22" height="18" rx="5" fill="#f3ead3"/><rect x="35" y="33" width="4" height="6" rx="2" fill="#0b2a5e"/><rect x="45" y="33" width="4" height="6" rx="2" fill="#0b2a5e"/><rect x="28" y="48" width="28" height="10" rx="4" fill="#f3ead3"/></svg><div><h3 id="bH"></h3><p id="bP" style="margin:4px 0 0;font-weight:700"></p></div></div></div>
+<div class="final" id="final"></div>`,
+on: tok => {
+  const Q = [
+    ['How does an AI like this write its answers?',['It looks up every answer on the internet','It predicts likely next words, one piece at a time','A person types the answers really fast'],1],
+    ['Which prompt will work best?',['"Fix my game"','"Make the coins on level 1 spin and play a sound when collected"','"Do something cool"'],1],
+    ['Your chat is really long and the AI keeps mixing things up. What should you do?',['Start a new chat with just what it needs','Type in ALL CAPS','Keep going, it remembers everything'],0],
+    ['What does MCP let an AI assistant do?',['Read your mind','Connect to apps like Roblox Studio and use their tools','Play your game for you'],1],
+    ['The AI says its code is perfect. What do you do?',['Believe it','Press Play, test it and read what changed','Delete your game'],1],
+    ['Which of these is OK to share with an AI?',['Your home address','Your password','"My jump script makes me fall through the floor"'],2]
+  ];
+  const draw = () => {
+    $('final').innerHTML = Q.map((q,i)=>`<div class="qq"><p>${i+1}. ${esc(q[0])}</p><div class="row">${q[1].map((o,j)=>`<button type="button" data-q="${i}" data-a="${j}" class="${S.qa[i]===j?'pick':''}">${esc(o)}</button>`).join('')}</div>${S.marked?`<div class="fb ${S.qa[i]===q[2]?'ok':'no'}">${S.qa[i]===q[2]?'Correct!':'Answer: '+esc(q[1][q[2]])}</div>`:''}</div>`).join('');
+    const right = Q.filter((q,i)=>S.qa[i]===q[2]).length;
+    $('badge').classList.toggle('show', S.marked);
+    if(S.marked){ $('bH').textContent = right===Q.length ? 'AI Explorer badge earned!' : `${right} out of ${Q.length}`; $('bP').textContent = right===Q.length ? 'Perfect score. You know how AI works and how to use it well.' : 'Look at the ones you missed, then try again.'; }
+  };
+  draw();
+  $('final').onclick = e => { const b = e.target.closest('button'); if(!b) return; S.qa[+b.dataset.q] = +b.dataset.a; S.marked = false; draw(); save(); };
+  $('mark').onclick = () => {
+    const left = S.qa.filter(x=>x<0).length;
+    if(left){ $('badge').classList.add('show'); $('bH').textContent = 'Answer every question first'; $('bP').textContent = `${left} still to go.`; return; }
+    S.marked = true; draw(); save();
+  };
+  $('redo').onclick = () => { S.qa = S.qa.map(()=>-1); S.marked = false; draw(); save(); };
+}}
+];
+
+/* ---------- shell ---------- */
+let cur = 0;
+$('prog').innerHTML = PAGES.map(()=>'<i></i>').join('');
+$('menuList').innerHTML = LESSONS.map((name,l)=>{ const i = PAGES.findIndex(p=>p.l===l); const n = PAGES.filter(p=>p.l===l).length; return `<button type="button" class="li" data-p="${i}"><span>${l===0||l===8?name:'Lesson '+l+': '+name}</span><small>${n} page${n>1?'s':''}</small></button>`; }).join('');
+
+function show(i, fromHash){
+  i = Math.max(0, Math.min(PAGES.length-1, i));
+  timers.forEach(t=>{clearTimeout(t);clearInterval(t);}); timers = []; run++;
+  cur = i; const p = PAGES[i];
+  $('stage').innerHTML = `<div class="pg">${p.h()}</div>`;
+  $('stage').scrollTop = 0;
+  $('where').textContent = (p.l===0||p.l===8 ? LESSONS[p.l] : `Lesson ${p.l}: ${LESSONS[p.l]}`) + ' · ' + p.t;
+  [...$('prog').children].forEach((d,j)=>d.className = j<i ? 'done' : j===i ? 'now' : '');
+  $('count').textContent = `${i+1} / ${PAGES.length}`;
+  $('prev').disabled = i===0;
+  $('next').textContent = i===PAGES.length-1 ? 'Back to start' : 'Next';
+  [...$('menuList').children].forEach(b=>b.classList.toggle('cur', PAGES[+b.dataset.p].l===p.l));
+  if(!fromHash && location.hash !== '#'+p.id) history.replaceState(null, '', '#'+p.id);
+  try { p.on?.(run); } catch(e){ console.error(e); }
+  save();
+}
+$('prev').onclick = () => show(cur-1);
+$('next').onclick = () => show(cur===PAGES.length-1 ? 0 : cur+1);
+addEventListener('keydown', e => {
+  if(!$('menu').hidden){ if(e.key==='Escape') $('menu').hidden = true; return; }
+  if(e.target.closest('input,textarea,select')) return;
+  if(e.key==='ArrowRight') show(cur+1); else if(e.key==='ArrowLeft') show(cur-1);
+});
+$('menuBtn').onclick = () => { $('menu').hidden = false; $('menuClose').focus(); };
+$('menuClose').onclick = () => $('menu').hidden = true;
+$('menu').onclick = e => { if(e.target.id==='menu') $('menu').hidden = true; const b = e.target.closest('button.li'); if(b){ $('menu').hidden = true; show(+b.dataset.p); } };
+addEventListener('hashchange', () => { const i = PAGES.findIndex(p=>'#'+p.id===location.hash); if(i>=0 && i!==cur) show(i, true); });
+
+function start(d){
+  if(Array.isArray(d?.spot) && d.spot.length===S.spot.length) S.spot = d.spot;
+  if(Array.isArray(d?.qa) && d.qa.length===S.qa.length){ S.qa = d.qa; S.marked = !!d.marked; }
+  const fromHash = PAGES.findIndex(p=>'#'+p.id===location.hash);
+  const fromSave = PAGES.findIndex(p=>p.id===d?.page);
+  show(fromHash>=0 ? fromHash : fromSave>=0 ? fromSave : 0, true);
+}
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
